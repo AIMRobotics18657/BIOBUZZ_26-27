@@ -1,12 +1,10 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.aimrobotics.aimlib.gamepad.AIMPad;
 import com.aimrobotics.aimlib.util.Mechanism;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Settings.InputHandler;
-import org.intellij.lang.annotations.Flow;
 
 public class ScoringAssembly extends Mechanism {
 
@@ -28,6 +26,12 @@ public class ScoringAssembly extends Mechanism {
         flower.loop(aimPad);
         gate.loop(aimPad);
         intake.loop(aimPad);
+    }
+
+    public double getVelocity() {
+        double velocity = 2;//regression here
+
+        return velocity;
     }
 
     public void telemetry(Telemetry telemetry) {

@@ -1,20 +1,13 @@
 package org.firstinspires.ftc.teamcode.opmode;
 
 import com.aimrobotics.aimlib.gamepad.AIMPad;
-import com.pedropathing.drivetrain.DrivePowers;
 import com.pedropathing.follower.Follower;
-import com.pedropathing.follower.ManualDrive;
-import com.pedropathing.math.Pose;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
-import org.firstinspires.ftc.robotcore.external.Telemetry;
-import org.firstinspires.ftc.teamcode.Drivebase;
-import org.firstinspires.ftc.teamcode.Robot;
+import org.firstinspires.ftc.teamcode.Subsystems.Robot;
 import org.firstinspires.ftc.teamcode.TeleOpConstants;
-import org.firstinspires.ftc.teamcode.Settings.ConfigInfo;
 import org.firstinspires.ftc.teamcode.Settings.InputHandler;
-import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp(name = "Teleop", group = "Competition")
 public class Teleop extends OpMode {
@@ -49,6 +42,5 @@ public class Teleop extends OpMode {
 
         telemetry.update();
     }
-
 
 }

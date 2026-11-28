@@ -1,9 +1,10 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.aimrobotics.aimlib.gamepad.AIMPad;
 import com.aimrobotics.aimlib.util.Mechanism;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.DcMotorSimple;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -35,6 +36,8 @@ public class Intake extends Mechanism {
         setRunMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
 
         setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        leftIntake.setDirection(DcMotorSimple.Direction.FORWARD);
+        rightIntake.setDirection(DcMotorSimple.Direction.REVERSE);
 
     }
     public void setZeroPowerBehavior(DcMotorEx.ZeroPowerBehavior behavior) {
@@ -50,14 +53,23 @@ public class Intake extends Mechanism {
     @Override
     public void loop (AIMPad aimPad) {
         setPower(activeIntakeMode);
+
     }
 
     public void setMode(IntakeMode mode) {
         activeIntakeMode = mode;
     }
-    private void setPower(IntakeMode mode) {
-        rightIntake.setPower(activeIntakeMode.power);
+    private void setLeftPower(IntakeMode mode) {
         leftIntake.setPower(activeIntakeMode.power);
+    }
+    private void setPower(IntakeMode mode) {
+        leftIntake.setPower(activeIntakeMode.power);
+        rightIntake.setPower(activeIntakeMode.power);
+
+    }
+
+    private void setRightPower(Intake.IntakeMode mode) {
+        rightIntake.setPower(activeIntakeMode.power);
     }
 
     public void telemetry (Telemetry telemetry) {

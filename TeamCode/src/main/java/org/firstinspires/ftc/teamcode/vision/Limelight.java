@@ -51,6 +51,11 @@ public class Limelight extends OpMode {
 
     }
 
+    public double getTA() {
+        LLResult llResult = limelight3A.getLatestResult();
+        return llResult.getTa();
+    }
+
     public void telemetry () {
         telemetry.addData("Distance", distance);
         telemetry.update();

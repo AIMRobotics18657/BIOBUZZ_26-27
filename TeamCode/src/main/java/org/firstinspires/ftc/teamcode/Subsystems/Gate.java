@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.aimrobotics.aimlib.gamepad.AIMPad;
 import com.aimrobotics.aimlib.subsystems.sds.ServoState;
@@ -13,8 +13,8 @@ public class Gate extends Mechanism {
 
     private StateDrivenServo gate;
 
-    public ServoState OPEN = new ServoState(1.0);
-    public ServoState CLOSED = new ServoState(0.0);
+    public ServoState OPEN = new ServoState(0.0);
+    public ServoState CLOSED = new ServoState(0.5);
 
     @Override
     public void init(HardwareMap hwMap) {

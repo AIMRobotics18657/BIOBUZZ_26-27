@@ -1,4 +1,4 @@
-package org.firstinspires.ftc.teamcode;
+package org.firstinspires.ftc.teamcode.Subsystems;
 
 import com.aimrobotics.aimlib.gamepad.AIMPad;
 import com.aimrobotics.aimlib.subsystems.sds.ServoState;
@@ -14,7 +14,7 @@ public class Flower extends Mechanism {
     private StateDrivenServo rightFlower;
     private StateDrivenServo leftFlower;
 
-    public ServoState UP = new ServoState(1.0);
+    public ServoState UP = new ServoState(-0.7);
     public ServoState DOWN = new ServoState(0.0);
 
     @Override
@@ -43,9 +43,23 @@ public class Flower extends Mechanism {
         rightFlower.setActiveTargetState(UP);
         leftFlower.setActiveTargetState(UP);
     }
+
+    public void setLeftUp() {
+        leftFlower.setActiveTargetState(UP);
+    }
+
+    public void setRightUp() {
+        rightFlower.setActiveTargetState(UP);
+    }
     public void setDown() {
         rightFlower.setActiveTargetState(DOWN);
         leftFlower.setActiveTargetState(DOWN);
+    }
+    public void setLeftDown() {
+        leftFlower.setActiveTargetState(DOWN);
+    }
+    public void setRightDown() {
+        rightFlower.setActiveTargetState(DOWN);
     }
 
     public ServoState getServoState() {

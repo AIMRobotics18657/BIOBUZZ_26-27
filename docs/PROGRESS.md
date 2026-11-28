@@ -5,6 +5,17 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-11-21 — Teleop gate hold
+
+- Keep the gate open while gamepad 1 holds A. AIMLib reports the initial press and
+  subsequent held loops separately. Using only the initial press closed the gate
+  again on the next loop.
+- Verified AIMLib 0.3.3's button logic in its source jar and compiled with
+  `:TeamCode:compileDebugJavaWithJavac`. Physical servo travel remains unverified.
+- No placeholder measurements were filled in. See the previous entry for their status.
+
+---
+
 ## 2026-11-12 — Basic Pedro Drift autonomous
 
 - Registered `pedroDrift` as an iterative autonomous OpMode. It follows the existing
