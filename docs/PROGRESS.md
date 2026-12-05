@@ -5,6 +5,20 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-05 — Scooper only for Flower pickups, settle pause before final approach
+
+- The Garden pickup no longer lowers the scooper (`Flower` servos); it runs the intake only.
+- For the Flower pickup, the scooper lowers before the drive to the approach pose. The robot then
+  holds there for `SCOOPER_SETTLE_SECONDS` (1 s) so the scooper is fully down. Only then does the
+  intake start and the robot make its final approach. The scooper rises after retrieval.
+- Spin-up waits are now per shot. The first shot, from rest, keeps the 2.0 s cap. The later two
+  use `RECOVERY_TIMEOUT_SECONDS` (1.0 s), because the wheels were already commanded while driving.
+  This keeps the worst case inside 30 s with the new pause.
+- Verified: `:TeamCode:compileDebugJavaWithJavac` and `:PathViewer:classes` pass. The headless
+  simulation of both autos found no issues and totalled 28.3 s in the worst case.
+
+---
+
 ## 2026-12-05 — Garden pickup fixes from on-robot testing
 
 - `intoGarden` drove into the rear wall and stalled, because a path ending in the wall never

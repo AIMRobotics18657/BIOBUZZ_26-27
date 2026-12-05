@@ -24,11 +24,16 @@ import org.firstinspires.ftc.teamcode.pedro.OpModeStorage;
 @Autonomous(name = "Blue Auto")
 public class BlueAuto extends OpMode {
 
+    // The first shot spins up from rest. Before the later shots the wheels have been commanded for
+    // seconds while driving, so they only need to recover.
     private static final double SPIN_UP_TIMEOUT_SECONDS = 2.0;
+    private static final double RECOVERY_TIMEOUT_SECONDS = 1.0;
 
     private static final double FEED_SECONDS = 1.5;
 
     private static final double RETRIEVE_SECONDS = 1.5;
+
+    private static final double SCOOPER_SETTLE_SECONDS = 1.0;
 
     private static final double GARDEN_DWELL_SECONDS = 2.0;
 
@@ -85,41 +90,35 @@ public class BlueAuto extends OpMode {
 
     public Action buildAuto() {
         return sequential(
-                shoot(startPose, rearCell),
+                shoot(startPose, rearCell, SPIN_UP_TIMEOUT_SECONDS),
 
                 follow(leaveRearWall),
-                // Lowered during the turn so the scooper is down before it reaches the POLLEN.
-                instant("scooper down, intake in", () -> {
-                    scorer.flower.setDown();
-                    scorer.intake.setMode(Intake.IntakeMode.IN);
-                }),
+                instant("intake in", () -> scorer.intake.setMode(Intake.IntakeMode.IN)),
                 follow(toGarden),
                 follow(intoGarden),
                 sleep(GARDEN_DWELL_SECONDS),
-                instant("scooper up, intake off", () -> {
-                    scorer.flower.setUp();
-                    scorer.intake.setMode(Intake.IntakeMode.OFF);
-                }),
+                instant("intake off", () -> scorer.intake.setMode(Intake.IntakeMode.OFF)),
                 spinUpFor(southShot, audienceCell),
                 follow(toSouthShot),
-                shoot(southShot, audienceCell),
+                shoot(southShot, audienceCell, RECOVERY_TIMEOUT_SECONDS),
 
+                instant("scooper down", () -> scorer.flower.setDown()),
                 follow(toAudienceFlower),
                 retrieveFromFlower(intoAudienceFlower),
                 follow(outOfAudienceFlower),
                 spinUpFor(southShot, audienceCell),
                 follow(backToSouthShot),
-                shoot(southShot, audienceCell),
+                shoot(southShot, audienceCell, RECOVERY_TIMEOUT_SECONDS),
                 instant("flywheels off", () -> scorer.flywheels.turnSpeedOff()),
                 follow(toPark)
         );
     }
 
     /** Spins up for the shot from {@code from} (a no-op if already spun up), waits for speed, feeds all 4. */
-    private Action shoot(Pose from, Pose target) {
+    private Action shoot(Pose from, Pose target, double spinUpTimeout) {
         return sequential(
                 spinUpFor(from, target),
-                waitUntil("flywheels at speed", () -> scorer.flywheels.isReady(), SPIN_UP_TIMEOUT_SECONDS),
+                waitUntil("flywheels at speed", () -> scorer.flywheels.isReady(), spinUpTimeout),
                 // Teleop feeds at STALLED power whenever the gate is open (Robot.loop).
                 instant("open gate, feed", () -> {
                     scorer.gate.open();
@@ -141,15 +140,17 @@ public class BlueAuto extends OpMode {
         });
     }
 
+    /**
+     * The scooper is lowered before the drive to the approach pose; the pause there makes sure it
+     * is fully down before the final approach.
+     */
     private Action retrieveFromFlower(Path in) {
         return sequential(
-                instant("flower down, intake in", () -> {
-                    scorer.flower.setDown();
-                    scorer.intake.setMode(Intake.IntakeMode.IN);
-                }),
+                sleep(SCOOPER_SETTLE_SECONDS),
+                instant("intake in", () -> scorer.intake.setMode(Intake.IntakeMode.IN)),
                 follow(in),
                 sleep(RETRIEVE_SECONDS),
-                instant("flower up, intake off", () -> {
+                instant("scooper up, intake off", () -> {
                     scorer.flower.setUp();
                     scorer.intake.setMode(Intake.IntakeMode.OFF);
                 })
