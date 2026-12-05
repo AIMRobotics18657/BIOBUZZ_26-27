@@ -5,6 +5,22 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-05 — Garden pickup fixes from on-robot testing
+
+- `intoGarden` drove into the rear wall and stalled, because a path ending in the wall never
+  completes. It now stops `GARDEN_WALL_GAP` (2 in) short. The start pose still touches the wall.
+- The scooper (`Flower` servos) now lowers together with the intake before the Garden turn, and
+  rises when the 2 s dwell ends. Before, only Flower pickups lowered it.
+- The Garden pickup moved 2 in left (`GARDEN_X` 135 → 133). It had come in too far right, against
+  the side wall.
+- RedAuto inherits all three fixes through the rotation.
+- Verified: `:TeamCode:compileDebugJavaWithJavac` and `:PathViewer:classes` pass. The headless
+  simulation of both autos found no issues and totalled 29.3 s.
+- Tuning: `GARDEN_WALL_GAP` and `GARDEN_X` are first corrections from testing, so adjust them on
+  the field if needed.
+
+---
+
 ## 2026-12-05 — BlueAuto and RedAuto
 
 - Renamed `NewAuto` to `BlueAuto` ("Blue Auto"). Added `RedAuto` ("Red Auto"), which extends it

@@ -53,8 +53,11 @@ public class BlueAuto extends OpMode {
 
     private final Pose offRearWall = at(84.75, 144 - 13, -90);
 
-    private final Pose gardenApproach = at(135, 118, 90);
-    private final Pose gardenPickup   = at(135, 134.5, 90);
+    // Stops short of the rear wall: a path that ends in the wall never completes, which stalls the auto.
+    private static final double GARDEN_WALL_GAP = 2.0;
+    private static final double GARDEN_X = 133;
+    private final Pose gardenApproach = at(GARDEN_X, 118, 90);
+    private final Pose gardenPickup   = at(GARDEN_X, 144 - 9 - GARDEN_WALL_GAP, 90);
 
     private final Pose southShot = at(84.75, 16, 90);
 
@@ -85,11 +88,18 @@ public class BlueAuto extends OpMode {
                 shoot(startPose, rearCell),
 
                 follow(leaveRearWall),
-                intakeOn(),
+                // Lowered during the turn so the scooper is down before it reaches the POLLEN.
+                instant("scooper down, intake in", () -> {
+                    scorer.flower.setDown();
+                    scorer.intake.setMode(Intake.IntakeMode.IN);
+                }),
                 follow(toGarden),
                 follow(intoGarden),
                 sleep(GARDEN_DWELL_SECONDS),
-                intakeOff(),
+                instant("scooper up, intake off", () -> {
+                    scorer.flower.setUp();
+                    scorer.intake.setMode(Intake.IntakeMode.OFF);
+                }),
                 spinUpFor(southShot, audienceCell),
                 follow(toSouthShot),
                 shoot(southShot, audienceCell),
@@ -144,14 +154,6 @@ public class BlueAuto extends OpMode {
                     scorer.intake.setMode(Intake.IntakeMode.OFF);
                 })
         );
-    }
-
-    private Action intakeOn() {
-        return instant("intake in", () -> scorer.intake.setMode(Intake.IntakeMode.IN));
-    }
-
-    private Action intakeOff() {
-        return instant("intake off", () -> scorer.intake.setMode(Intake.IntakeMode.OFF));
     }
 
     private Follower follower;
