@@ -1,0 +1,53 @@
+plugins {
+    id 'application'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 17
+}
+
+// PathViewer constructs TeamCode's compiled @Autonomous classes and walks their buildAuto() action
+// tree. It compiles against TeamCode's autos.actions. Constructing an OpMode needs RobotCore, plus
+// AIMLib for autos that hold Subsystems fields (their classes extend AIMLib's Mechanism).
+configurations {
+    ftcSdk { transitive = false }
+}
+
+dependencies {
+    implementation 'com.pedropathing:core:3.0.1'
+    implementation 'com.formdev:flatlaf:3.5.4'
+    ftcSdk 'org.firstinspires.ftc:RobotCore:12.0.0@aar'
+    ftcSdk 'com.github.AIMRobotics18657:AIMLib:0.3.3@aar'
+    // Pedro Ivy, so Ivy-based autos (e.g. ExampleAuto) load and are skipped cleanly.
+    ftcSdk 'com.pedropathing.ivy:pedro:1.1.1@aar'
+    runtimeOnly 'com.pedropathing.ivy:core:1.1.1'
+}
+
+def ftcSdkJars = tasks.register('ftcSdkJars', Sync) {
+    inputs.files(configurations.ftcSdk)
+    configurations.ftcSdk.each { aar ->
+        from(zipTree(aar)) {
+            include 'classes.jar'
+            rename { aar.name.replace('.aar', '.jar') }
+        }
+    }
+    into layout.buildDirectory.dir('ftc-sdk')
+}
+
+def teamCodeClasses = project(':TeamCode').layout.buildDirectory
+        .dir('intermediates/javac/debug/compileDebugJavaWithJavac/classes')
+
+dependencies {
+    implementation files(teamCodeClasses).builtBy(':TeamCode:compileDebugJavaWithJavac')
+    runtimeOnly files(ftcSdkJars.map { fileTree(it.destinationDir).files }).builtBy(ftcSdkJars)
+}
+
+application {
+    mainClass = 'org.firstinspires.ftc.teamcode.pathviewer.PathViewer'
+    // FlatLaf loads a native helper; without this, newer JDKs print a restricted-method warning.
+    applicationDefaultJvmArgs = ['--enable-native-access=ALL-UNNAMED']
+}
+
+tasks.named('run') {
+    workingDir = projectDir
+}

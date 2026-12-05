@@ -5,6 +5,7 @@ import com.aimrobotics.aimlib.util.Mechanism;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
+import org.firstinspires.ftc.teamcode.Settings.ConfigInfo;
 
 public class ScoringAssembly extends Mechanism {
 
@@ -28,10 +29,12 @@ public class ScoringAssembly extends Mechanism {
         intake.loop(aimPad);
     }
 
-    public double getVelocity() {
-        double velocity = 2;//regression here
-
-        return velocity;
+    /**
+     * Main flywheel speed for a shot from {@code distance} inches, measured from the robot centre to
+     * the CELL target point that Robot.getDistanceOdo uses.
+     */
+    public static double getVelocity(double distance) {
+        return ConfigInfo.Launcher.SPEED_SCALE * Math.pow(ConfigInfo.Launcher.SPEED_BASE, distance);
     }
 
     public void telemetry(Telemetry telemetry) {

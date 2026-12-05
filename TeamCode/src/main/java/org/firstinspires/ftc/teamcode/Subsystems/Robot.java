@@ -259,7 +259,7 @@ public class Robot extends Mechanism {
         return distance;
     }
     public double autoShoot(double distance) {
-        return 1.30068 * Math.pow(1.00815, distance);
+        return ScoringAssembly.getVelocity(distance);
     }
     public double interpolator(double distance) {
         return interpolator.interpolate(distance);

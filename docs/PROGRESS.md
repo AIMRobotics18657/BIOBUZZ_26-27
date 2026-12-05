@@ -5,6 +5,67 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-05 — BlueAuto and RedAuto
+
+- Renamed `NewAuto` to `BlueAuto` ("Blue Auto"). Added `RedAuto` ("Red Auto"), which extends it
+  and overrides `isRed()`.
+- Every pose goes through `at(x, y, heading)`, which on red rotates the pose 180° about (72, 72).
+  The field is 180° symmetric: blue's up rear CELL maps to red's up audience CELL (Figure 10-2),
+  and the Gardens, Flowers and Loading Zones map onto each other. Red runs the same sequence with
+  the same shot distances, so there is one copy of the auto logic.
+- Verified: `:TeamCode:compileDebugJavaWithJavac` and `:PathViewer:classes` pass. The headless
+  simulation lists both autos.
+
+---
+
+## 2026-12-05 — Blue auto rebuilt from the manual and Field Setup Guide
+
+- Sources: Competition Manual TU12 and the Event Field Setup Guide.
+  - **Hive geometry (Figures 9-9 to 9-11):** hives are 25.5 in centre to centre (x = 59.25 and
+    84.75). Each tilts 30°. A CELL's opening is its outer end face, facing along the Hive axis,
+    53.5–65.6 in above the tiles.
+  - **Tip calibration (Setup Guide §12):** every CELL tips at 3 NECTAR + 3 POLLEN or at 8 POLLEN.
+  - **Setup (Figure 10-2):** blue's rear CELL starts up, holding 3 NECTAR.
+- The robot details came from the team: 18 × 18 in, the launcher fires out the front on the
+  centreline, the shot regression is `mainSpeed = 1.30068 · 1.00815^d`, and the robot takes POLLEN
+  from the ground and from a Flower's bottom. The regression constants are now in
+  `ConfigInfo.Launcher`, and `ScoringAssembly.getVelocity(distance)` implements the old stub. `d`
+  is measured to the same CELL points `Robot.getDistanceOdo` uses.
+- `NewAuto` (blue) does the following:
+  1. Starts centred on the Hive axis with its back against the rear wall, and shoots the 4
+     pre-loads at the rear CELL straight away. That is 3 NECTAR + 4 POLLEN, so TIP 1.
+  2. Sweeps the 4 Garden POLLEN, then holds there 2 s with the intake running.
+  3. Shoots them at the audience CELL from (84.75, 16), on the axis facing 90°.
+  4. Pulls 4 POLLEN from the audience-wall Flower and shoots them. That makes 8 POLLEN, so TIP 2.
+  5. Parks in the Loading Zone.
+
+  Both shots are square to their CELL opening. The flywheels spin up while driving.
+- New `Actions.waitUntil(label, condition, timeout)` is used for "flywheels at speed".
+  `Flywheels.isReady()` uses the `ratioShooting` criterion: main wheel within 1% for 100 ms.
+  PathViewer simulates `waitUntil` at its full timeout.
+- `FieldMap` Hive x positions are now exact (59.25 and 84.75).
+- Verified: `:TeamCode:compileDebugJavaWithJavac` and `:PathViewer:classes` pass. A headless
+  simulation found no issues and totalled 29.4 s with every spin-up at its 2.0 s timeout.
+  The timeout was lowered from 2.5 s to make room for the 2 s Garden pause. Only the first spin-up
+  starts from rest; the other two happen while driving.
+- Dropped: a third load from the side-wall Flower before parking. It pushed the worst case to
+  35.6 s and risked the park.
+- Not yet measured:
+  - `FEED_SECONDS` (1.5): time to fire 4 POLLEN.
+  - `RETRIEVE_SECONDS` (1.5): time to pull 4 from a Flower.
+  - Real spin-up time. The 2.0 s timeout is a safety cap.
+
+  The viewer's drive speeds (50 in/s, 40 in/s²) are estimates. Pedro's measured maximums, after
+  the ccf0ac4 retune, are 68.2 forward and 54.9 strafe.
+- Merged with `ccf0ac4` (distance tracking and regressions). Android Studio's Update Project had
+  shelved these local changes and did not restore them. They were 3-way merged back, keeping Pedro
+  Ivy and `ExampleAuto`.
+  - `Robot.autoShoot` now delegates to `ScoringAssembly.getVelocity`, so teleop and auto share one
+    regression.
+  - `NewAuto` feeds at `IntakeMode.STALLED` with the gate open, matching teleop.
+
+---
+
 ## 2026-12-03 — Add flywheel feedforward to the bang-bang test
 
 - Each wheel gets full power below its target and a reduced holding command at or above
@@ -55,6 +116,72 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-01 — Roadrunner-style buildAuto() sequences inside each auto
+
+- Added `autos/actions`: an `Action` interface plus `Actions.sequential`, `follow(path)`,
+  `sleep(seconds)`, `turnTo(headingRad)` and `instant(label, runnable)`. It uses Pedro core only.
+  `turnTo` holds the current position at the new heading via `follower.hold(...)`, and finishes
+  within 2° (Pedro 3 has no turn API).
+- `NewAuto` now defines `public Action buildAuto()`, which is `follow(pushOffWall)` then
+  `sleep(5)`. It runs that action each loop. This replaces the `PATHS` list and the hand-written
+  switch.
+- PathViewer constructs each discovered `@Autonomous` (verified safe on desktop with RobotCore
+  only; no `init()`), calls its `Action`-returning method, and flattens the tree. Waits, turns
+  (animated) and instant markers now appear in the step list and on the timeline. Path labels come
+  from field names (static or instance), and inline paths are numbered. Unknown action types are
+  flagged as not simulated.
+- Verification: `:TeamCode:compileDebugJavaWithJavac` passed and `./gradlew :PathViewer:run`
+  launched. A temporary probe auto used every action type, a nested `sequential`, an inline path,
+  and an `instant` capturing a hardware field that is null in the viewer. It simulated correctly
+  (pose at 45° halfway through a 90° turn) and its deliberately disconnected last path was flagged.
+  The probe was then deleted.
+- No placeholder status changed. The `turnTo` tolerance (2°) is a choice, not a measurement;
+  adjust it on the robot if needed.
+
+---
+
+## 2026-12-01 — Self-contained autos, discovered automatically by PathViewer
+
+- Each auto is now a single OpMode in `teamcode/autos/` (moved `NewAuto` there). Its poses,
+  `Path`s and `PATHS` (driving order) are `public static final` fields beside its plain Pedro
+  state machine. The separate `:AutoPaths` module and `NewAutoPaths` were removed.
+- PathViewer now runs with TeamCode's compiled classes and FTC `RobotCore` (unpacked from the AAR
+  by the `ftcSdkJars` task) on its runtime classpath. `Auto.discover()` lists every `@Autonomous`
+  with `PATHS` by its Driver Station name, so the `AUTOS` registration list is gone. It reads static
+  fields only and never instantiates an OpMode. `:PathViewer:run` builds TeamCode first.
+- Verified that a desktop JVM can load and statically initialise an OpMode subclass with only
+  RobotCore on the classpath. A temporary second auto was discovered alongside New Auto, sorted
+  by name, and flagged for hitting the Frame foot; it was then deleted. The existing
+  `Tests/pedroDrift` auto has no `PATHS` and is skipped with a console note.
+- Builds: `:TeamCode:compileDebugJavaWithJavac` passed. `./gradlew :PathViewer:run` launched the
+  viewer with New Auto loaded. The `installDist` bundle flattens the TeamCode class directory and
+  is not a supported way to run the viewer.
+- No placeholder status changed. The `.turn()` step from the previous entry is still pending a
+  target heading.
+
+---
+
+## 2026-12-01 — Auto back to plain Pedro; PathViewer reads paths directly
+
+- Removed the custom `Routine`, `RoutineRunner` and `Routines` classes. `NewAuto` is now an
+  ordinary Pedro OpMode with a `pathState` switch, a `Timer` and `follower.follow(...)`.
+- Renamed the shared module `:Routines` to `:AutoPaths`. `NewAutoPaths` holds only Pedro types:
+  poses, `Path` fields, and `PATHS` (a `List<Path>` in driving order). TeamCode and PathViewer
+  both read it, so there is still one copy of the paths.
+- PathViewer loads each class in `PathViewer.AUTOS` by reflection (`Auto.java`) and labels paths
+  by their field names. It no longer shows waits, because those now live in the OpMode's state
+  machine. `RoutineChecks` was renamed `PathChecks`.
+- Kept the user's latest poses (start (81, 9, 90°), push off the wall to (86, 20, 90°), then 5 s
+  pause). The `.turn()` step the user had started is **not implemented**: it has no target heading,
+  and Pedro 3 has no turn API. A turn in place is `follower.hold(pose.withHeading(...))` plus a
+  heading-error check.
+- Verification: `:AutoPaths:compileJava`, `:PathViewer:installDist` and
+  `:TeamCode:compileDebugJavaWithJavac` passed. The viewer loaded `NewAutoPaths` (label
+  `pushOffWall`, 12.1 in, ending at (86, 20, 90°)). No checks fired, and it launched without errors.
+- No placeholder status changed. See the table in the PathViewer entry below.
+
+---
+
 ## 2026-12-01 — Sync retuned Pinpoint offsets
 
 - Moved the supplied Pedro offsets (+4.489 in, −1.407 in) to ConfigInfo so the
@@ -102,6 +229,83 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-11-21 — PathViewer: MeepMeep-style preview driven by the real Pedro paths
+
+- New plain-Java module `:Routines` holds autonomous routines as data (start pose plus path and
+  wait steps). It depends only on `com.pedropathing:core:3.0.1`, which is a pure JVM jar.
+  `NewAuto` now builds `NewAutoRoutine` and runs it through `RoutineRunner`. The behaviour is
+  unchanged: the same eight paths, the same heading interpolation, and the same 5 s pause after
+  path 3. Each step still advances when the follower leaves `FOLLOW` mode.
+- New desktop module `:PathViewer` (`./gradlew :PathViewer:run`, or run
+  `PathViewer.main` from Android Studio). It samples the *same* `Path` objects the robot follows,
+  so unlike MeepMeep there is no second copy of the paths to drift. Features: play/pause/scrub/
+  speed/loop, a step list with per-step times (click to jump), path end ghosts, hover coordinates
+  and click to copy `poseFactory.of(x, y, 0)`, and checks for path start discontinuities, heading
+  snaps, zero-length paths and the robot footprint leaving the field. An optional backdrop
+  `PathViewer/field.png` (or a path passed as the first argument) is drawn over the 144 in field.
+- BIOBUZZ field elements (`FieldMap`) are drawn and checked, taken from Competition Manual TU10 §9
+  and the Event Field Setup Guide V1.0. They include the Alliance Areas, both Loading Zones
+  (23 × 11 in; red in A5, blue in F2), both Gardens (23 × 2 in; red in A1, blue in F6), the Hive
+  Frame (49.46 × 38.95 in, centred), the four Hive cells with their AprilTag IDs (30–45), the four
+  Flowers, and the alliance centre line. A few values had no number in the text and were read off
+  the manual's figures: Flower positions on the tile seams, Hive cell x-centres, and the 2 in
+  Frame foot thickness. These are marked "from figure" in the source.
+- The manual frame (audience at the bottom, red on the left) can be rotated 0/90/180/270° to match
+  the team's Pedro axes. **That orientation has not been chosen yet.**
+- New checks: the robot footprint colliding with Flowers or Frame feet along any step, and G304
+  start rules (own alliance side, touching the wall, not in a Loading Zone, not contacting a
+  Flower). The Hive cells are elevated, so they are drawn but not treated as obstacles.
+- **Finding:** with an 18 in footprint, New Auto's path 1 through path 4 (including the pause at
+  (93, 12)) overlap the Flower at (96, 2.4). The four Flowers are 90°-rotationally symmetric, so
+  this holds for every field rotation. The robot is at y = 12, so its edge is 3 in from the wall,
+  inside the Flower.
+- Timing is an estimate: a trapezoidal profile limited by whichever of translation or rotation is
+  slower. The knobs are viewer-only, are not read by the robot, and are not measurements.
+- Verification: `:Routines:compileJava`, `:PathViewer:compileJava` and
+  `:TeamCode:compileDebugJavaWithJavac` all passed. Launched the viewer with no errors, and
+  rendered New Auto offscreen at all rotations and compared it against manual Figures 9-2, 9-5
+  and 10-2. The poses matched the routine (for example, (104, 12, 90°) halfway along path 4), and
+  the estimated total was 21.7 s.
+
+| Where | What | Status |
+|---|---|---|
+| PathViewer | Speed/accel/turn limits | Viewer estimates — replace with ForesightTuner results once measured |
+| PathViewer | Robot footprint | 18 × 18 in sizing limit — set to the built robot's size |
+| PathViewer | Field rotation vs Pedro axes | Not chosen — pick and keep consistent with localizer origin |
+| PathViewer | Flower positions, Hive cell x, Frame foot width | From manual figures (±1 in) — confirm against Onshape field CAD |
+| Localization | X/Y pod offsets | **PLACEHOLDER** — run PinpointTuner |
+| Foresight | All 17 measurements | **PLACEHOLDER** — run ForesightTuner |
+
+---
+
+## 2026-11-21 — Fix NewAuto compile errors
+
+- `NewAuto` was written against the Ivy command library (`sequential`, `follow`, `waitMs`,
+  `Scheduler`), which is no longer a dependency, and it imported `java.nio.file.Path`. It also had
+  no package declaration and extended `Teleop`. Rewrote it as a plain `OpMode` that steps through
+  the same eight paths and the 5 s pause after path 3. Each step starts when the follower leaves
+  `FOLLOW` mode. Poses and heading interpolation are unchanged. The end pose is still saved to
+  `OpModeStorage` on stop.
+- Verification: `:TeamCode:compileDebugJavaWithJavac` passed. No measurements or placeholders
+  were added. The Foresight parameters must be tuned before this auto can actually run.
+
+---
+
+## 2026-11-17 — Restore Limelight ball aiming
+
+- Restored `limelight_test` against the current `Settings` package and Pedro 3.0.1 drivetrain.
+  Hold right bumper to acquire the ball closest to the crosshair and turn using its individual
+  `tx`. Turn power drops to zero within 1° or when the locked ball is out of view.
+  Release the bumper to resume manual turning. Translation stays on the sticks.
+- Pipeline 0 must be configured for ball detection or color tracking. Driver Station telemetry
+  shows the pipeline, number of detections, selected `tx`, and commanded turn power.
+- Restored the AIMLib dependency and updated the single-motor test's old imports so TeamCode
+  builds with the current source layout.
+- Verification: `:TeamCode:compileDebugJavaWithJavac` passed. No measurements or placeholders
+  were added. Verify the pipeline, turn direction, and starting turn gains on the robot.
+
+---
+
 ## 2026-11-12 — Basic Pedro Drift autonomous
 
 - Registered `pedroDrift` as an iterative autonomous OpMode. It follows the existing
@@ -135,6 +339,131 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
   On-robot validation remains pending. Recovery timing was discussed only, not implemented.
 - Placeholder status: no robot measurements or configuration values changed; existing
   localization offsets and Foresight measurements remain unmeasured as listed below.
+
+---
+
+## 2026-11-10 — Lock onto one target when several are in frame
+
+**Changed**
+
+- `LimelightCamera.targets()` returns every fiducial, detection and colour target in the frame,
+  each with its own tx, ty, area and ID (tag ID, class ID, or `NO_ID` for colour).
+- Added `vision/TargetLock.java`. On the first loop of a bumper press it picks the target with the
+  smallest |tx|, then keeps following that one: same ID if it has one, and nearest to where it
+  should be after the robot's heading change, within `MAX_JUMP_DEG`. If it is unseen for
+  `LOCK_TIMEOUT_MS` the lock drops and the next loop picks the nearest-to-centre target again.
+- `limelight_test` aims on the locked target instead of the pipeline's primary `tx`. While locked
+  but briefly unseen it commands zero turn rather than handing turning back to the stick. A
+  heading reset also resets the lock.
+- Added `ConfigInfo.Aim.MAX_JUMP_DEG` and `LOCK_TIMEOUT_MS`.
+
+**Why**
+
+The pipeline's primary `tx` is whichever target the Limelight ranks first (by default the
+largest), which can flip between targets frame to frame, so the robot would swing between them.
+
+**Verified**
+
+- `:TeamCode:compileDebugJavaWithJavac` succeeds.
+- `LLResultTypes` getters read from `Hardware-12.0.0-sources.jar`.
+- Not run on hardware. Two identical targets with no ID (colour blobs, or detections of the same
+  class) can only be told apart by position, so if they sit within `MAX_JUMP_DEG` of each other
+  the lock may swap between them.
+
+**Placeholder status**
+
+| Where | What | Status |
+|---|---|---|
+| `Drive` | Config names and motor directions | Unchanged conventions; verify on robot |
+| `Test` | `MOTOR` name and direction | Convention; must match the RC config |
+| `Localization` | Pod type and directions | Unchanged conventions; verify with PinpointTuner |
+| `Localization` | `X_POD_OFFSET`, `Y_POD_OFFSET` | **PLACEHOLDER** — measure on built robot |
+| `Foresight` | All 17 values | **PLACEHOLDER** — run ForesightTuner |
+| `Vision` | Field origin offsets | Set to 72 inches; field-map alignment unverified |
+| `Aim` | `KP`, `MIN_TURN`, `MAX_TURN`, `TOLERANCE_DEG` | Conservative starting gains; tune on robot |
+| `Aim` | `MAX_JUMP_DEG`, `LOCK_TIMEOUT_MS` | Starting values; tune on robot |
+
+---
+
+## 2026-11-05 — Limelight aim teleop
+
+**Changed**
+
+- Added `opmode/LimelightAimTest.java` (driver station name `limelight_test`): the normal teleop,
+  plus holding right bumper while a target is visible replaces the turn stick with a proportional
+  controller that drives Limelight `tx` to 0. Translation stays on the sticks, field centric still
+  applies, and releasing the bumper or losing the target hands turning back to the driver.
+- Added `ConfigInfo.Aim` (`KP`, `MIN_TURN`, `MAX_TURN`, `TOLERANCE_DEG`) and the `AIM` binding in
+  `GamepadSettings`.
+
+**Why**
+
+Aiming needs to be checked against a real target before it is built into a mechanism or an auto.
+It steers on `tx` directly instead of through Follower heading control, because heading control
+depends on the Foresight constants that have not been measured yet.
+
+**Verified**
+
+- `:TeamCode:compileDebugJavaWithJavac` succeeds.
+- `DrivePowers` accessors and `ManualDrive.fieldCentric` (which passes `turn` through unchanged)
+  read from `core-3.0.0-sources.jar`.
+- Not run on hardware. The turn sign assumes Limelight `tx` is positive to the right of the
+  crosshair; if the robot turns away from the target, flip the sign in `aimTurn`.
+
+**Placeholder status**
+
+| Where | What | Status |
+|---|---|---|
+| `Drive` | Config names and motor directions | Unchanged conventions; verify on robot |
+| `Test` | `MOTOR` name and direction | Convention; must match the RC config |
+| `Localization` | Pod type and directions | Unchanged conventions; verify with PinpointTuner |
+| `Localization` | `X_POD_OFFSET`, `Y_POD_OFFSET` | **PLACEHOLDER** — measure on built robot |
+| `Foresight` | All 17 values | **PLACEHOLDER** — run ForesightTuner |
+| `Vision` | Field origin offsets | Set to 72 inches; field-map alignment unverified |
+| `Aim` | `KP`, `MIN_TURN`, `MAX_TURN`, `TOLERANCE_DEG` | Conservative starting gains; tune on robot |
+
+---
+
+## 2026-10-15 — Single-motor bench test with AIMPad
+
+**Changed**
+
+- Added `opmode/MotorSpeedTest.java`: `A` toggles the motor between running and stopped and
+  applies 25% from a standstill, holding dpad up/down ramps the commanded power at 0.5 per second
+  over [-1, 1], and telemetry shows run state, setpoint, applied power and measured velocity.
+- Added `ConfigInfo.Test` with the motor's RC config name (`LR`) and direction.
+- Added `com.github.AIMRobotics18657:AIMLib:0.3.3` and the jitpack repository, declared
+  non-transitive.
+- Updated the `AGENTS.md` version table, which had drifted from `build.dependencies.gradle`
+  (SDK 12.0.0, revhub 3.0.1, tuning 1.0.1), and the architecture tree.
+
+**Why**
+
+A motor needs to be checked at varying power before it is wrapped in a mechanism. The OpMode never
+constructs the follower, so it runs with nothing but one motor in the RC config. AIMLib's `AIMPad`
+supplies the edge detection the toggle needs; its POM pins SDK 9.0.1 and TFOD, so pulling it in
+transitively would put a second, older copy of the SDK on the runtime classpath — this project
+already declares the SDK it wants.
+
+**Verified**
+
+- `:TeamCode:compileDebugJavaWithJavac` succeeds with AIMLib on the classpath.
+- `AIMPad` API read from `AIMLib-0.3.3-sources.jar`, not memory. Its `isXHeld()` requires the button
+  down on two consecutive loops, so the ramp counts `isDPadUpPressed()` as well, or a short tap
+  would move nothing.
+- Not run on hardware. `LR` has to exist in the RC config, and `measured velocity` reads 0 unless
+  the motor's encoder is wired to the same port.
+
+**Placeholder status**
+
+| Where | What | Status |
+|---|---|---|
+| `Drive` | Config names and motor directions | Unchanged conventions; verify on robot |
+| `Test` | `MOTOR` name and direction | Convention; must match the RC config |
+| `Localization` | Pod type and directions | Unchanged conventions; verify with PinpointTuner |
+| `Localization` | `X_POD_OFFSET`, `Y_POD_OFFSET` | **PLACEHOLDER** — measure on built robot |
+| `Foresight` | All 17 values | **PLACEHOLDER** — run ForesightTuner |
+| `Vision` | Field origin offsets | Set to 72 inches; field-map alignment unverified |
 
 ---
 

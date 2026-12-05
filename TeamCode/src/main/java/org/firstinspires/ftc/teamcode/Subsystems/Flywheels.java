@@ -6,6 +6,7 @@ import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.hardware.PIDFCoefficients;
+import com.qualcomm.robotcore.util.ElapsedTime;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
 import org.firstinspires.ftc.robotcore.external.navigation.AngleUnit;
@@ -42,6 +43,12 @@ public class Flywheels extends Mechanism {
 
     public double bottomMeasuredSpeed;
     public double topMeasuredSpeed;
+
+    // Same "ready" test as Tests/ratioShooting: main wheel within 1% of target for 100 ms.
+    private static final double READY_TOLERANCE = 0.01;
+    private static final double READY_HOLD_MS = 100;
+    private final ElapsedTime withinToleranceFor = new ElapsedTime();
+    private boolean ready = false;
 
 
     public void init(HardwareMap hwMap){
@@ -148,13 +155,27 @@ public class Flywheels extends Mechanism {
         bottomMeasuredSpeed = bottomFlywheel.getVelocity(AngleUnit.RADIANS);
         topMeasuredSpeed = topFlywheel.getVelocity(AngleUnit.RADIANS);
 
+        double mainMeasured = isBottomMain ? bottomMeasuredSpeed : topMeasuredSpeed;
+        if (mainSpeed == 0 || Math.abs(mainSpeed - mainMeasured) > Math.abs(mainSpeed) * READY_TOLERANCE) {
+            withinToleranceFor.reset();
+            ready = false;
+        } else {
+            ready = withinToleranceFor.milliseconds() >= READY_HOLD_MS;
+        }
+
 
         pidfCoefficients = new PIDFCoefficients(Coefficients.kP.gain, Coefficients.kI.gain, Coefficients.kD.gain, Coefficients.kF.gain);
         setPIDFCoefficients(pidfCoefficients);
 
     }
 
+    /** True once the main wheel has held its commanded speed; see READY_TOLERANCE. */
+    public boolean isReady() {
+        return ready;
+    }
+
     public void telemetry(Telemetry telemetry) {
+        telemetry.addData("Flywheels ready", ready);
 
         telemetry.addData("Main Velo (Rad/Sec)", mainSpeed);
         telemetry.addData("Counter Velo (Rad/Sec) 0.37826086956", counterSpeed);
