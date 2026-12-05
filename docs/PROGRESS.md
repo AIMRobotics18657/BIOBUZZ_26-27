@@ -5,6 +5,15 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-05 — Flower (scooper) servo positions fixed
+
+- `Flower.UP` was -0.7, and the FTC SDK clamps servo positions to 0–1, so it became 0.0, the same
+  as `DOWN`. The scooper therefore never moved, in teleop or in auto. The team set measured values:
+  `UP` 0.4 and `DOWN` 0.49. Teleop and both autos use them through `setUp()`/`setDown()`.
+- Verified: `:TeamCode:compileDebugJavaWithJavac` and `:PathViewer:classes` pass.
+
+---
+
 ## 2026-12-05 — Scooper only for Flower pickups, settle pause before final approach
 
 - The Garden pickup no longer lowers the scooper (`Flower` servos); it runs the intake only.

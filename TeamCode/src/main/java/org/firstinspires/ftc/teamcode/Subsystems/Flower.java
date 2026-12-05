@@ -14,8 +14,8 @@ public class Flower extends Mechanism {
     private StateDrivenServo rightFlower;
     private StateDrivenServo leftFlower;
 
-    public ServoState UP = new ServoState(-0.7);
-    public ServoState DOWN = new ServoState(0.0);
+    public ServoState UP = new ServoState(0.4);
+    public ServoState DOWN = new ServoState(0.49);
 
     @Override
     public void init(HardwareMap hwMap) {
