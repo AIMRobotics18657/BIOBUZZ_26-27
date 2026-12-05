@@ -7,7 +7,7 @@ FTC robot code built on **Pedro Pathing 3.0**. Read this before changing anythin
 | FTC SDK | 12.0.0 |
 | `com.pedropathing:core` / `:revhub` | 3.0.1 |
 | `com.pedropathing:tuning` | 1.0.1 |
-| AGP / Gradle | 8.13.2 / 9.1.0 |
+| AGP / Gradle | 8.8.1 / 9.1.0 |
 
 ## Build and verify
 
@@ -28,20 +28,34 @@ run OpModes off-robot, so compilation is the only automated signal available.
 
 ```
 TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
-├── Drivebase.java
+├── MiniBots/MiniMech.java
 ├── MiniBots/MiniTank.java
 ├── MiniBots/Minibots.java
-├── Robot.java
-├── ScoringAssembly.java
+├── Settings/ConfigInfo.java
 ├── Settings/GamepadSettings.java
 ├── Settings/InputHandler.java
 ├── Settings/InputModification.java
-├── ShooterTesting.java
+├── Subsystems/Drivebase.java
+├── Subsystems/Flower.java
+├── Subsystems/Flywheels.java
+├── Subsystems/Gate.java
+├── Subsystems/Intake.java
+├── Subsystems/Robot.java
+├── Subsystems/ScoringAssembly.java
 ├── TeleOpConstants.java
-├── config/ConfigInfo.java
-├── driftTest.java
-├── opmode/LimelightTest.java
+├── TestGate.java
+├── Tests/BangBangFlywheelTest.java
+├── Tests/LimelightTest.java
+├── Tests/PinpointDiagnostic.java
+├── Tests/PinpointPoweredDiagnostic.java
+├── Tests/ShooterTesting.java
+├── Tests/driftTest.java
+├── Tests/pedroDrift.java
+├── Tests/ratioShooting.java
+├── opmode/BasicLocalizer.java
+├── opmode/ExampleAuto.java
 ├── opmode/Teleop.java
+├── opmode/TestAndZero.java
 ├── pedro/Constants.java
 ├── pedro/Tuning.java
 ├── pedro/procedures/ForesightTuner.java
@@ -53,8 +67,6 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
 ├── pedro/procedures/ThreeWheelIMUTuner.java
 ├── pedro/procedures/ThreeWheelTuner.java
 ├── pedro/procedures/TwoWheelTuner.java
-├── pedroDrift.java   Basic 48-inch strafe autonomous
-├── ratioShooting.java
 ├── vision/Limelight.java
 ├── vision/LimelightCamera.java
 ```
@@ -117,3 +129,6 @@ These documentation updates are part of the work — include applicable updates 
 If you add a new kind of artefact that future agents will need to keep in step — another doc, a
 generated file, a config that must mirror the hardware — add it to this list rather than assuming
 the next agent will notice.
+
+Keep the [Pinpoint debugging report](docs/PINPOINT_DEBUGGING.md), diagnostic OpModes and
+[CSV analyzer](tools/analyze_pinpoint.py) in sync if the diagnostic controls or CSV fields change.

@@ -16,10 +16,10 @@ public class Flywheels extends Mechanism {
     private DcMotorEx topFlywheel;
 
     public enum Coefficients{
-        kP(15.0),
+        kP(1000.0),
         kI(0),
         kD(0),
-        kF(11.0);
+        kF(13.0);
 
         public double gain;
 
@@ -33,10 +33,12 @@ public class Flywheels extends Mechanism {
 
     public PIDFCoefficients pidfCoefficients;
 
-    public double mainSpeed = 2.0;
+    public double mainSpeed = 2.8;
     public double counterSpeed = 0;
-    public double speedRatio = 1.0;
+    public double speedRatio = 1.5;
     public boolean isBottomMain = true;
+    public double bottomToTop = 0.19166666666; //bottom is 6000 top is 1150
+    public double topToBottom = 5.21739130435;
 
     public double bottomMeasuredSpeed;
     public double topMeasuredSpeed;
@@ -47,7 +49,7 @@ public class Flywheels extends Mechanism {
         topFlywheel = hwMap.get(DcMotorEx.class, ConfigInfo.topFlywheel.getDeviceName());
 
         setRunMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
-        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
+        setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
 
         pidfCoefficients = new PIDFCoefficients(Coefficients.kP.gain, Coefficients.kI.gain, Coefficients.kD.gain, Coefficients.kF.gain);
 
@@ -78,31 +80,56 @@ public class Flywheels extends Mechanism {
     }
 
     public void increaseRatio() {
-        speedRatio += 0.01;
+        speedRatio += 0.1;
     }
 
     public void decreaseRatio() {
-        speedRatio = Math.max(0.0, speedRatio - 0.01);
+        speedRatio = Math.max(0.0, speedRatio - 0.1);
     }
     public void increaseMain() {
-        mainSpeed = Math.min(628.32, mainSpeed + 0.01);
+        mainSpeed = Math.min(628.32, mainSpeed + 0.1);
     }
     public void decreaseMain() {
-        mainSpeed = Math.max(0.0, mainSpeed - 0.01);
+        mainSpeed = Math.max(0.0, mainSpeed - 0.1);
+    }
+
+    public void getMain(double targetVelo) {
+        mainSpeed = targetVelo;
+    }
+
+    public void increaseP() {
+        Coefficients.kP.gain += 1;
+    }
+    public void decreaseP() {
+        Coefficients.kP.gain -= 1;
+    }
+    public void increaseF() {
+        Coefficients.kF.gain += 0.1;
+    }
+    public void decreaseF() {
+        Coefficients.kF.gain -= 0.1;
     }
 
     public void setSpeeds() {
 
-        counterSpeed = mainSpeed * speedRatio;
+
+//        counterSpeed = mainSpeed * speedRatio;
 
         if (isBottomMain) {
+            counterSpeed = mainSpeed * speedRatio * topToBottom;
             topFlywheel.setVelocity(counterSpeed, AngleUnit.RADIANS);
             bottomFlywheel.setVelocity(mainSpeed, AngleUnit.RADIANS);
         } else {
+            counterSpeed = mainSpeed * speedRatio * bottomToTop;
             topFlywheel.setVelocity(mainSpeed, AngleUnit.RADIANS);
             bottomFlywheel.setVelocity(counterSpeed, AngleUnit.RADIANS);
         }
 
+    }
+
+    public void fullSpeed() {
+        topFlywheel.setVelocity(120, AngleUnit.RADIANS);
+        bottomFlywheel.setVelocity(120, AngleUnit.RADIANS);
     }
 
     public void turnSpeedOff() {
@@ -115,8 +142,6 @@ public class Flywheels extends Mechanism {
     public void loop(AIMPad aimPad) {
 
         counterSpeed = mainSpeed * speedRatio;
-
-
         //max radians per second is 628.32
         //max radians per second is 628.32
 
@@ -124,12 +149,15 @@ public class Flywheels extends Mechanism {
         topMeasuredSpeed = topFlywheel.getVelocity(AngleUnit.RADIANS);
 
 
+        pidfCoefficients = new PIDFCoefficients(Coefficients.kP.gain, Coefficients.kI.gain, Coefficients.kD.gain, Coefficients.kF.gain);
+        setPIDFCoefficients(pidfCoefficients);
+
     }
 
     public void telemetry(Telemetry telemetry) {
 
         telemetry.addData("Main Velo (Rad/Sec)", mainSpeed);
-        telemetry.addData("Counter Velo (Rad/Sec)", counterSpeed);
+        telemetry.addData("Counter Velo (Rad/Sec) 0.37826086956", counterSpeed);
 
         telemetry.addData("Bottom Velo measured (Rad/sec)", bottomMeasuredSpeed);
         telemetry.addData("Top Velo measured (Rad/Sec)", topMeasuredSpeed);
@@ -137,6 +165,9 @@ public class Flywheels extends Mechanism {
         telemetry.addData("Speed Ratio", speedRatio);
 
         telemetry.addData("is Bottom Main?", isBottomMain);
+
+        telemetry.addData("kp", pidfCoefficients.p);
+        telemetry.addData("kf", pidfCoefficients.f);
 
     }
 

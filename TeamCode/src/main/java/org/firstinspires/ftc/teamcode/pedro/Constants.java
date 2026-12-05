@@ -29,52 +29,74 @@ public class Constants {
         c.backRightDirection.set(DcMotorSimple.Direction.FORWARD);
     });
 
+//    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+//        c.name.set("pinpoint");
+//        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+//        c.xPodOffset.set(4.757489001657081);
+//        c.yPodOffset.set(0.2542410698838122); //def wrong
+//        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//        c.globalDistanceUnit.set(DistanceUnit.INCH);
+//        c.offsetUnits.set(DistanceUnit.INCH);
+//    });
+//public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+//    c.name.set(ConfigInfo.PINPOINT_NAME);
+//    c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+//    c.xPodOffset.set(ConfigInfo.PINPOINT_PEDRO_X_OFFSET_IN);
+//    c.yPodOffset.set(ConfigInfo.PINPOINT_PEDRO_Y_OFFSET_IN);
+//    c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//    c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//    c.globalDistanceUnit.set(DistanceUnit.INCH);
+//    c.offsetUnits.set(DistanceUnit.INCH);
+//});
+//
+//    public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
+//        c.name.set("pinpoint");
+//        c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
+//        c.xPodOffset.set(2.0);
+//        c.yPodOffset.set(4.75);
+//        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+//        c.globalDistanceUnit.set(DistanceUnit.INCH);
+//        c.offsetUnits.set(DistanceUnit.INCH);
+//    });
+
     public static PinpointConfig localizerConfig = new PinpointConfig(c -> {
         c.name.set("pinpoint");
         c.podType.set(GoBildaPinpointDriver.GoBildaOdometryPods.goBILDA_4_BAR_POD);
-        c.xPodOffset.set(2.455678774615911);
-        c.yPodOffset.set(0.6465059565746878);
-        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
-        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.FORWARD);
+        c.xPodOffset.set(-5.147976011741819);
+        c.yPodOffset.set(1.6726818234901728);
+        c.xPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
+        c.yPodDirection.set(GoBildaPinpointDriver.EncoderDirection.REVERSED);
         c.globalDistanceUnit.set(DistanceUnit.INCH);
         c.offsetUnits.set(DistanceUnit.INCH);
     });
 
     public static ForesightConfig foresightConfig = new ForesightConfig(
             c -> {
-                Controller primaryTranslationalForward = Controller.proportional(0.1740644053318723);
-                Controller secondaryTranslationalForward = Controller.proportional(0.06431214668355607);
-                Controller primaryTranslationalLateral = Controller.proportional(0.21573017961817373);
-                Controller secondaryTranslationalLateral = Controller.proportional(0.07970653695235101);
+                Controller primaryTranslationalForward = Controller.proportional(0.33194758750057485);
+                Controller secondaryTranslationalForward = Controller.proportional(0.12264576377856691);
+                Controller primaryTranslationalLateral = Controller.proportional(0.8622423180753099);
+                Controller secondaryTranslationalLateral = Controller.proportional(0.3185754969897628);
 
                 c.forwardTranslational.set(Controller.piecewise(secondaryTranslationalForward).put(2.5, primaryTranslationalForward));
                 c.strafeTranslational.set(Controller.piecewise(secondaryTranslationalLateral).put(2.5, primaryTranslationalLateral));
 
-                c.coast.set(Controller.proportionalFeedforward(0.017858011744375655));
-                c.brake.set(Controller.proportionalFeedforward(0.015179309982719305));
+                c.coast.set(Controller.proportionalFeedforward(0.01534245612954652));
+                c.brake.set(Controller.proportionalFeedforward(0.013041087710114542));
 
-                c.headingFeedback.set(Controller.proportional(2.6838952756180037));
-                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.03911650476495428, 0.008148463422742365));
+                c.headingFeedback.set(Controller.proportional(5.904128183157597));
+                c.headingBrakeCoefficients.set(Vector2D.cartesian(0.06343557926229668, 0.005445271626412741));
 
-                c.linearBrakeCoefficients.set(Matrix.diag(0.06955846214348108, 0.03621409247875838));
-                c.quadraticBrakeCoefficients.set(Matrix.diag(0.001612076404404685, 0.002205662873072249));
+                c.linearBrakeCoefficients.set(Matrix.diag(0.11873985106105062, 0.05640353890312636));
+                c.quadraticBrakeCoefficients.set(Matrix.diag(0.001098259081726635, 0.001800953446711929));
 
-                c.maxAchievableForwardVelocity.set(58.73652977383538);
-                c.maxAchievableStrafeVelocity.set(49.69106604659499);
-                c.naturalForwardDeceleration.set(39.04014695471649);
-                c.naturalStrafeDeceleration.set(57.55113841918131);
-
-                c.brakeAggression.set(1.0);
-                c.maxBrakingPower.set(0.2);
-                c.maxAccelerationConstraint.set(ForesightConfig.Constraint.NONE);
-                c.maxVelocityConstraint.set(ForesightConfig.Constraint.NONE);
-                c.maxDecelerationConstraint.set(ForesightConfig.Constraint.NONE);
-                c.coastDownToVelocity.set(0.0);
-
-                // Other Foresight constants...
+                c.maxAchievableForwardVelocity.set(68.2040549262862);
+                c.maxAchievableStrafeVelocity.set(54.924457642650694);
+                c.naturalForwardDeceleration.set(38.88414642627327);
+                c.naturalStrafeDeceleration.set(76.5842163650659);
             }
     );
-
     public static Follower create(HardwareMap h) {
         return new Follower(
                 new PinpointLocalizer(h, localizerConfig),
@@ -82,5 +104,6 @@ public class Constants {
                 new Foresight(foresightConfig)
         );
     }
+
 
 }

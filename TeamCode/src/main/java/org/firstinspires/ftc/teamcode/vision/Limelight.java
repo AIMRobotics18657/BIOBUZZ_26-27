@@ -3,6 +3,7 @@ package org.firstinspires.ftc.teamcode.vision;
 import static org.firstinspires.ftc.robotcore.external.BlocksOpModeCompanion.hardwareMap;
 
 import com.qualcomm.hardware.limelightvision.LLResult;
+import com.qualcomm.hardware.limelightvision.LLResultTypes;
 import com.qualcomm.hardware.limelightvision.Limelight3A;
 import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
@@ -37,9 +38,19 @@ public class Limelight extends OpMode {
 
             telemetry();
 
+            for (LLResultTypes.FiducialResult tag : llResult.getFiducialResults()) {
+                int id = tag.getFiducialId();
+                double tx = tag.getTargetXDegrees();
+                telemetry.addData("Tag " + id, "tx: %.1f deg", tx);
+            }
+
         }
 
     }
+//
+//    private boolean seeTarget() {
+//
+//    }
 
     private double getDistance(double ty) {
 
@@ -47,7 +58,6 @@ public class Limelight extends OpMode {
         double heightDifference = GOAL_HEIGHT - CAMERA_HEIGHT;
 
         return heightDifference/Math.tan(Math.toRadians(angleToTarget));
-
 
     }
 

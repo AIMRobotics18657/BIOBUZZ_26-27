@@ -5,6 +5,92 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-03 — Add flywheel feedforward to the bang-bang test
+
+- Each wheel gets full power below its target and a reduced holding command at or above
+  target. The holding command uses the configured motor's rated RPM and the 90% scale
+  from the [WPILib bang-bang guide](https://docs.wpilib.org/en/stable/docs/software/advanced-controls/controllers/bang-bang.html).
+  Driver Station telemetry shows fractional motor power.
+- Verified with `:TeamCode:compileDebugJavaWithJavac`. The holding power is an estimate
+  that still needs on-robot verification. No placeholder measurements were filled in.
+
+---
+
+## 2026-12-02 — Add gate and intake to the bang-bang test
+
+- Reused the Gate and Intake subsystems to test feeding with the bang-bang flywheels.
+  Hold A to open the gate, right trigger to intake, and left trigger to reverse.
+  Forward intake uses the reduced power setting while the gate is open.
+  Stopping the OpMode closes the gate and cuts power to the intake and flywheels.
+- Verified with `:TeamCode:compileDebugJavaWithJavac`. On-robot behavior still needs verification.
+  No placeholder measurements were filled in.
+
+---
+
+## 2026-12-02 — Add bang-bang flywheel test
+
+- Added a flywheel-only OpMode to try full-power and coast control on each wheel independently.
+  It reuses the teleop target ratio, main wheel selection, and D-pad adjustments. Hold right
+  bumper to run the wheels and release it to cut power.
+- Verified with `:TeamCode:compileDebugJavaWithJavac`. On-robot behavior still needs verification.
+  No placeholder measurements were filled in.
+
+---
+
+## 2026-12-02 — Apply auto-aim toggle immediately
+
+- Run the selected drive mode on the Y press loop so Pedro does not reuse the previous command.
+- Show the aim point, target heading, wrapped error used, and turn command on Driver Station telemetry.
+- Verified the drive argument order and turn sign against Pedro 3.0.1 sources and compiled
+  with `:TeamCode:compileDebugJavaWithJavac`. On-robot behavior and the physical starting
+  pose still need verification. No placeholder measurements were filled in.
+
+---
+
+## 2026-12-02 — Wrap auto-aim heading error
+
+- Wrapped the heading error to the shortest signed angle across the angle boundary.
+- Verified `:TeamCode:compileDebugJavaWithJavac`. On-robot behavior remains unverified.
+- No placeholder measurements were filled in. See the previous entry for their status.
+
+---
+
+## 2026-12-01 — Sync retuned Pinpoint offsets
+
+- Moved the supplied Pedro offsets (+4.489 in, −1.407 in) to ConfigInfo so the
+  diagnostic and follower use the same values. Updated the report predictions.
+- Verified `:TeamCode:compileDebugJavaWithJavac`. No measurements were inferred.
+
+| Where | What | Status |
+|---|---|---|
+| Pinpoint | Retuned offsets | Entered. Physical pivot, straight-line scale and spin residuals remain unverified |
+| Mecanum | Physical directions and pivot | Unverified |
+| Foresight | Existing checkout values | No new measurements |
+
+---
+
+## 2026-12-01 — Pinpoint rotation diagnostics
+
+- Traced Basic Localizer and Pedro to the FTC SDK 12.0.0 Pinpoint driver.
+  Moved their existing offset values into ConfigInfo so the diagnostic profiles
+  reproduce them exactly. The current profiles differ, including the Y offset sign.
+- Added a passive Pinpoint diagnostic and a separate driver-commanded powered
+  comparison. Both record wheel ticks, device pose, offsets and residuals to CSV.
+  The [debugging report](PINPOINT_DEBUGGING.md) includes the test procedure and
+  analysis instructions. Removed a stray character in InputHandler that blocked
+  the final compile.
+- Verified with `:TeamCode:compileDebugJavaWithJavac` using JBR 17 and checked the
+  resolved compile classpath. Exercised the analyzer with synthetic CW, CCW and
+  stationary fixtures. Physical testing remains pending.
+
+| Where | What | Status |
+|---|---|---|
+| Pinpoint | Existing pod offsets, directions and 4-bar preset | Values present in checkout. Physical center, offsets, scale, offset readback and yaw still need verification |
+| Mecanum | Existing drive motor names and directions | Physical direction and pivot location remain unverified |
+| Foresight | Existing numeric config in the working tree | This change supplies no measurements |
+
+---
+
 ## 2026-11-21 — Teleop gate hold
 
 - Keep the gate open while gamepad 1 holds A. AIMLib reports the initial press and

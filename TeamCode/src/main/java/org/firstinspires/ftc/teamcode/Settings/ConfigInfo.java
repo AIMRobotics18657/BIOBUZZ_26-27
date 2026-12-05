@@ -3,6 +3,14 @@ package org.firstinspires.ftc.teamcode.Settings;
 import com.aimrobotics.aimlib.util.HardwareInterface;
 
 public  class ConfigInfo {
+    public static final String PINPOINT_NAME = "pinpoint";
+//    public static final double PINPOINT_PEDRO_X_OFFSET_IN = 4.489277817132905;
+//    public static final double PINPOINT_PEDRO_Y_OFFSET_IN = -1.4069387480968565;
+public static final double PINPOINT_PEDRO_X_OFFSET_IN = 2;
+    public static final double PINPOINT_PEDRO_Y_OFFSET_IN = -4.75;
+    public static final double PINPOINT_BASIC_X_OFFSET_IN = 4.75;
+    public static final double PINPOINT_BASIC_Y_OFFSET_IN = 0.2542410698838122;
+
     public static final HardwareInterface leftIntake = new HardwareInterface("leftIntake", false, 0);
     public static final HardwareInterface rightIntake = new HardwareInterface("rightIntake", false, 1);
 

@@ -21,6 +21,9 @@ public class Drivebase {
     private Follower follower;
 
     private Pose robotPose;
+    private double aimError;
+    private double aimTurn;
+    public static double kP = 0.1;
 
 
 //    private File file;
@@ -30,6 +33,8 @@ public class Drivebase {
         follower = Constants.create(hwMap);
         follower.setPose(startingPose);
 
+        robotPose = startingPose;
+//        follower.localizer.reset();
     }
 
     private double deadzonedStickInput(double input) {
@@ -41,14 +46,15 @@ public class Drivebase {
     }
     public void manualDrive(AIMPad aimPad) {
 
-
         double y = InputModification.poweredInput(deadzonedStickInput(-aimPad.getLeftStickY()), GamepadSettings.EXPONENT_MODIFIER);
         double x = InputModification.poweredInput(deadzonedStickInput(-aimPad.getLeftStickX()), GamepadSettings.EXPONENT_MODIFIER);
         double rx = InputModification.poweredInput(deadzonedStickInput(-aimPad.getRightStickX()), GamepadSettings.EXPONENT_MODIFIER_HEADING);
 
         follower.manual(y, x, rx);
-        follower.update();
+    }
 
+    public void update() {
+        follower.update();
         robotPose = follower.pose();
     }
 
@@ -60,11 +66,28 @@ public class Drivebase {
         telemetry.addData("Current Pose", robotPose);
     }
 
-    public void setHeading(double heading) {
-        follower.setHeading(heading);
+    public void aimTelemetry(Telemetry telemetry) {
+        telemetry.addData("Aim error used (deg)", "%.1f", Math.toDegrees(aimError));
+        telemetry.addData("Aim turn command", "%.3f", aimTurn);
+    }
+
+    public void setHeading(double x, double y, double heading) {
+        follower.hold(new Pose(x, y, heading));
+    }
+
+    public void setOrbit(AIMPad aimPad, double heading) {
+
+        double y = InputModification.poweredInput(deadzonedStickInput(-aimPad.getLeftStickY()), GamepadSettings.EXPONENT_MODIFIER);
+        double x = InputModification.poweredInput(deadzonedStickInput(-aimPad.getLeftStickX()), GamepadSettings.EXPONENT_MODIFIER);
+
+        double delta = heading - robotPose.heading();
+        aimError = Math.atan2(Math.sin(delta), Math.cos(delta));
+        aimTurn = aimError * kP;
+        follower.manual(y, x, aimTurn);
     }
 
     public Pose getPose() {
         return robotPose;
     }
+
 }

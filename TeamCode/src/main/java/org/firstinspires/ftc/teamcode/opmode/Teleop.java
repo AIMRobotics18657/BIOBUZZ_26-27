@@ -20,7 +20,7 @@ public class Teleop extends OpMode {
     private Robot robot;
 
     private boolean isAuto = false;
-    private boolean isRed;
+    private boolean isRed = true;
 
     @Override
     public void init() {
