@@ -5,6 +5,37 @@ a placeholder. See `AGENTS.md` for the rules this log is part of.
 
 ---
 
+## 2026-12-05 — Left and Right autos
+
+- Renamed `BlueAuto` to `BlueAutoLeft` ("Blue Auto Left") and `RedAuto` to `RedAutoLeft`
+  ("Red Auto Left"). Left's behaviour is unchanged.
+- The shared constants, poses, actions (`shoot`, `spinUpFor`, `retrieveFromFlower`, intake and
+  scooper helpers) and the OpMode lifecycle moved into the new abstract `AutoBase`.
+- New `BlueAutoRight_EXPERIMENTAL` ("Blue Auto Right_EXPERIMENTAL") starts against the audience wall, directly across the
+  field from Left. The Garden and Flowers aren't mirror-symmetric across the field, so it uses
+  mirrored path shapes on the real elements, in the opposite order to Left:
+  1. Shoots the pre-loads at the audience CELL.
+  2. Pulls 4 POLLEN from the audience-wall Flower, using the same scooper-down, 1 s settle and
+     final-approach sequence as Left, then shoots them at the audience CELL from (84.75, 16).
+  3. Sweeps the Garden with a 2 s dwell and shoots at the rear CELL from (84.75, 131), facing -90°.
+  4. Parks in the Loading Zone.
+- `RedAutoRight_EXPERIMENTAL` is `BlueAutoRight_EXPERIMENTAL` rotated 180° about the field centre, like `RedAutoLeft`.
+- Right-specific geometry:
+  - The audience-wall Flower at (96, 2.4) blocks a start on the Hive axis: at x = 84.75 the robot
+    touches it (G304.D). The start is therefore x = 83.5, square to the wall. While leaving the wall
+    the robot turns onto the exact heading to the audience CELL point (about 88.4°), and the first
+    shot fires there. The flywheels spin up during that move.
+  - It approaches the Flower from y = 21 (Left uses 26), the Garden exit is y = 124, and it parks
+    facing -90° with no turn. All three are needed to fit 30 s.
+- The Right autos carry `_EXPERIMENTAL` in their class and Driver Station names until they are tested
+  on the robot.
+- Verified: `:TeamCode:compileDebugJavaWithJavac` and `:PathViewer:classes` pass. The headless
+  simulation found no issues for all four autos. Worst cases: Left 28.3 s, Right 29.6 s.
+- Still unmeasured: the same feed, retrieve and spin-up times as Left. Right's margin is only
+  0.45 s, so measure those times on the robot first.
+
+---
+
 ## 2026-12-05 — Flower (scooper) servo positions fixed
 
 - `Flower.UP` was -0.7, and the FTC SDK clamps servo positions to 0–1, so it became 0.0, the same

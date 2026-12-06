@@ -53,8 +53,13 @@ TeamCode/src/main/java/org/firstinspires/ftc/teamcode/
 ├── Tests/driftTest.java
 ├── Tests/pedroDrift.java
 ├── Tests/ratioShooting.java
-├── autos/BlueAuto.java               @Autonomous: poses, Paths and buildAuto() action sequence
-├── autos/RedAuto.java                BlueAuto rotated 180° about the field centre
+├── autos/AutoBase.java               Shared poses, shoot/Flower actions and OpMode lifecycle for the autos
+├── autos/BlueAutoLeft.java           @Autonomous: rear-wall start; poses, Paths and buildAuto() sequence
+├── autos/BlueAutoRight_EXPERIMENTAL.java
+│                                     @Autonomous: audience-wall start, directly across from Left
+├── autos/RedAutoLeft.java            BlueAutoLeft rotated 180° about the field centre
+├── autos/RedAutoRight_EXPERIMENTAL.java
+│                                     BlueAutoRight_EXPERIMENTAL rotated 180° about the field centre
 ├── autos/actions/                    Roadrunner-style Action: sequential/follow/sleep/waitUntil/turnTo/instant
 ├── opmode/BasicLocalizer.java
 ├── opmode/ExampleAuto.java           Pedro Ivy command example (not previewed by PathViewer)
